@@ -1,0 +1,8 @@
+id,name,email,city,note
+1,"Doe, John",john@example.com,Toronto,"VIP, returning"
+2,Aisha Khan,aisha@example.com,Vancouver,
+3,"O'Brien, Mary",mary@example.com,Montreal,"says ""hello"""
+4,Liam Chen,liam@example.com,Calgary,new
+5,Sofia Rossi,sofia@example.com,Ottawa,"first line
+second line"
+6,Noah Smith,noah@example.com,Halifax,

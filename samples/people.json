@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "John Doe", "city": "Toronto", "active": true },
+  { "id": 2, "name": "Aisha Khan", "city": "Vancouver", "active": false },
+  { "id": 3, "name": "Mary O'Brien", "city": "Montreal", "active": true },
+  { "id": 4, "name": "Liam Chen", "city": "Calgary", "active": true },
+  { "id": 5, "name": "Sofia Rossi", "city": "Ottawa", "active": false }
+]

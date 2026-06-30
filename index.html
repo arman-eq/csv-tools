@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>csvtools — CSV &amp; JSON row sampler</title>
+<meta name="description" content="Take head, tail, or random rows from CSV and JSON files. Runs entirely in your browser." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191b21'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' fill='%237a82ff'%3E%24_%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip" href="#app">Skip to tool</a>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">$_</span>
+      <span class="brand__name">csvtools</span>
+      <span class="brand__desc">CSV &amp; JSON row sampler</span>
+    </div>
+    <span class="local-pill" title="Files are read in your browser and never sent anywhere">
+      <span class="local-pill__dot" aria-hidden="true"></span>
+      Local only
+    </span>
+  </header>
+
+  <main id="app">
+    <!-- STEP 1: drop zone (empty state) -->
+    <section id="dropzone" class="dropzone" tabindex="0" role="button"
+             aria-label="Choose a CSV or JSON file, or drag one here">
+      <input id="fileInput" type="file" class="visually-hidden"
+             accept=".csv,.tsv,.txt,.json,.ndjson,application/json,text/csv,text/plain" />
+      <div class="dropzone__inner">
+        <div class="dropzone__glyph" aria-hidden="true">
+          <span class="dropzone__bar"></span>
+          <span class="dropzone__bar"></span>
+          <span class="dropzone__bar"></span>
+          <span class="dropzone__bar"></span>
+        </div>
+        <p class="dropzone__title">Drop a file here, or <span class="dropzone__link">browse</span></p>
+        <p class="dropzone__hint">.csv · .tsv · .json · .ndjson — up to your machine's memory</p>
+      </div>
+    </section>
+
+    <p id="errorBox" class="error" role="alert" hidden></p>
+
+    <!-- STEP 2 + 3: workspace (revealed once a file is loaded) -->
+    <section id="workspace" class="workspace" hidden>
+
+      <div class="filebar">
+        <div class="filebar__id">
+          <span class="filebar__badge" id="fileKind">CSV</span>
+          <span class="filebar__name" id="fileName">data.csv</span>
+        </div>
+        <dl class="filebar__stats">
+          <div><dt>Rows</dt><dd id="statRows">0</dd></div>
+          <div><dt>Columns</dt><dd id="statCols">0</dd></div>
+          <div><dt>Size</dt><dd id="statSize">0 KB</dd></div>
+        </dl>
+        <button id="resetBtn" class="ghost-btn" type="button">Use another file</button>
+      </div>
+
+      <div class="grid">
+        <div class="panel controls">
+          <fieldset class="block">
+            <legend class="block__label">Which slice</legend>
+            <div class="segmented" role="radiogroup" aria-label="Which slice to keep">
+              <button class="seg" data-mode="head" role="radio" aria-checked="true" type="button">
+                <span class="seg__name">head</span><span class="seg__desc">first rows</span>
+              </button>
+              <button class="seg" data-mode="random" role="radio" aria-checked="false" type="button">
+                <span class="seg__name">random</span><span class="seg__desc">shuffled pick</span>
+              </button>
+              <button class="seg" data-mode="tail" role="radio" aria-checked="false" type="button">
+                <span class="seg__name">tail</span><span class="seg__desc">last rows</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="block">
+            <label class="block__label" for="rowsInput">How many rows</label>
+            <div class="rows-row">
+              <input id="rowsInput" class="rows-input" type="number" min="1" step="1" value="10"
+                     inputmode="numeric" aria-describedby="rowsHelp" />
+              <span class="rows-of" id="rowsOf">of 0</span>
+              <button id="rerollBtn" class="ghost-btn ghost-btn--sm" type="button" hidden>↻ re-roll</button>
+            </div>
+            <div class="presets" id="presets" aria-label="Quick row counts">
+              <button class="chip" data-n="10" type="button">10</button>
+              <button class="chip" data-n="100" type="button">100</button>
+              <button class="chip" data-n="1000" type="button">1k</button>
+              <button class="chip" data-n="all" type="button">all</button>
+            </div>
+            <p id="rowsHelp" class="help">The header row is always kept and is not counted here.</p>
+          </div>
+
+          <div class="block">
+            <label class="block__label" for="formatSelect">Export as</label>
+            <div class="select-wrap">
+              <select id="formatSelect" class="select">
+                <option value="same">Same as input</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel output">
+          <div class="cmd" aria-label="Equivalent command">
+            <span class="cmd__prompt" aria-hidden="true">$</span>
+            <code id="cmdLine" class="cmd__line">csvtools head 10 data.csv &gt; data.head-10.csv</code>
+          </div>
+
+          <div class="result">
+            <div class="minimap" aria-hidden="true">
+              <span class="minimap__cap minimap__cap--top">row 1</span>
+              <div class="minimap__track" id="minimapTrack">
+                <div class="minimap__fill" id="minimapFill"></div>
+              </div>
+              <span class="minimap__cap minimap__cap--bot" id="minimapEnd">row 0</span>
+            </div>
+
+            <div class="preview">
+              <div class="preview__head">
+                <span class="preview__title">Preview</span>
+                <span class="preview__count" id="previewCount">10 rows</span>
+              </div>
+              <div class="preview__body" id="previewBody"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="downloadBtn" class="primary-btn" type="button">Download sample</button>
+            <button id="copyBtn" class="ghost-btn" type="button">Copy to clipboard</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
